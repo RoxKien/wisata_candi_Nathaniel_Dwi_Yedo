@@ -19,5 +19,6 @@ class Candi {
     this.isFavorite = false,
   });
 
+
 }
 
