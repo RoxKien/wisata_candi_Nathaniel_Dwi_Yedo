@@ -44,10 +44,46 @@ class DetailScreen extends StatelessWidget {
                     ),
                   ),
                 )
-              ],
-
+              ],        
+            ),
+          
+          // detail info
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(      
+              children: [
+                SizedBox(height: 16,),
+                // info atas
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(candi.name,
+                      style: TextStyle(
+                        fontSize: 20 ,
+                        fontWeight: FontWeight.bold
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: (){}, 
+                      icon: Icon(Icons.favorite_border))
+                  ],
+                ),
               
-            )
+                // Info tengah (Lokasi, Dibangun, Tipe)
+                SizedBox(height: 16,),
+                Row(children: [
+                  Icon(Icons.place, color: Colors.red,),
+                  SizedBox(width: 8,),
+                  SizedBox(
+                    width: 70,
+                    child: Text('Lokasi'),)
+
+                ],),
+                Row(children: [],),
+                Row(children: [],),
+              ],
+            ),  
+          )
           ],
         )
     );
