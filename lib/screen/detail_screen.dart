@@ -25,6 +25,24 @@ class DetailScreen extends StatelessWidget {
                       fit : BoxFit.cover,
                     ),
                   )
+                ),
+                
+                // untuk tombol back
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 32
+                  ),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.deepPurple[100]?.withValues(alpha: 0.8),
+                      shape: BoxShape.circle
+                    ),
+                    child: IconButton(
+                      onPressed: () {}, 
+                      icon: const Icon(
+                        Icons.arrow_back
+                      )
+                    ),
+                  ),
                 )
               ],
 
