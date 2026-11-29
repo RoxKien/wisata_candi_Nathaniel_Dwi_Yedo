@@ -36,7 +36,8 @@ class MyApp extends StatelessWidget {
         ).copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[100]),
         useMaterial3: true,
       ),
-      home: MainScreen(),
+      home: SignUpScreen(),
+      // home: MainScreen(),
     );
   }
 }
