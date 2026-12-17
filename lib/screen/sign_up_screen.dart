@@ -1,5 +1,4 @@
-import 'dart:ffi';
-
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -14,14 +13,15 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  final String _errorText = 'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\\\$%^&*(),.?":{}|<>]';
+  String _errorText = '' ;
 
   bool _isSignedIn = false;
 
   bool _obscurePassword = true;
 
   // TODO: 1. Membuat metode _signUp
-  void _signUp(){
+  void _signUp() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
     String name = _fullNameController.text.trim();
     String username = _usernameController.text.trim();
     String password = _passwordController.text.trim();
@@ -31,13 +31,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
     !password.contains(RegExp(r'[a-z]')) ||
     !password.contains(RegExp(r'[0-9]')) ||
     !password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))){
+      setState ((){
+        _errorText = 'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\\\$%^&*(),.?":{}|<>]';
+      });
+      return;
+    }
+    // menyimpan data ke shared preferences
+    prefs.setString('fulname', name);
+    prefs.setString('username', username);
+    prefs.setString('password', password);
 
-    };
-    print('*** Sign Up Berhasil');
-    print('Nama : $name');
-    print('Nama Pengguna : $username ');
-    print('Password : $password');
-    
+    //buat navigasi ke sign in screen
+    Navigator.pushReplacementNamed(context, '/signin');
   }
 
   // TODO: 2. Membuat metode dispose

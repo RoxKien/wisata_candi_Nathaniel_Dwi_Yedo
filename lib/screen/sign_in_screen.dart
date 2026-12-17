@@ -1,14 +1,15 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class Signinscreen extends StatefulWidget {
-  Signinscreen({super.key});
+class SignInScreen extends StatefulWidget {
+  SignInScreen({super.key});
 
   @override
-  State<Signinscreen> createState() => _SigninscreenState();
+  State<SignInScreen> createState() => _SignInScreenState();
 }
 
-class _SigninscreenState extends State<Signinscreen> {
+class _SignInScreenState extends State<SignInScreen> {
   //  TODO: 1. Deklarasi Variabel
   final TextEditingController _usernameController = TextEditingController();
 
@@ -19,6 +20,48 @@ class _SigninscreenState extends State<Signinscreen> {
   bool _isSignedIn = false;
 
   bool _obscurePassword = true;
+
+void _signIn() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    String savedUsername = prefs.getString('username')?? '';
+    String savedPassword = prefs.getString('password')?? '';
+    String enteredUsername = _usernameController.text.trim();
+    String enteredPassword = _passwordController.text.trim();
+
+  if(enteredUsername.isEmpty || enteredPassword.isEmpty){
+    setState(() {
+      _errorText = 'Nama Pengguna dan Kata Sandi harus diisi';
+    });
+    return;
+  }
+  if(savedUsername.isEmpty || savedPassword.isEmpty){
+    setState(() {
+      _errorText = 'Pengguna belum terdaftar. Silakan daftar terlebih dahulu';
+    });
+    return;
+  }
+
+  if(enteredUsername == savedUsername && enteredPassword == savedPassword){
+    setState(() {
+      _errorText = '';
+      _isSignedIn = true;
+      prefs.setBool('isSignedIn', true);
+    });
+    // pemanggilan untuk menghapus semua halaman  dalam tumpukan navigasi
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    });
+
+    // sign in berhasil, navigasikan ke layar utama
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      Navigator.pushReplacementNamed(context, '/');
+    });
+    } else {
+      setState(() {
+        _errorText = 'Nama Pengguna atau Kata Sandi Salah';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +117,9 @@ class _SigninscreenState extends State<Signinscreen> {
                   SizedBox(height: 20),
 
                   // TODO: 7. Pasang Elevated Button Sign In
-                  ElevatedButton(onPressed: () {}, child: Text('Sign In')),
+                  ElevatedButton(onPressed: () {
+                    _signIn();
+                  }, child: Text('Sign In')),
 
                   SizedBox(height: 10),
 
@@ -95,7 +140,10 @@ class _SigninscreenState extends State<Signinscreen> {
                             decoration: TextDecoration.underline,
                             fontSize: 16,
                           ),
-                          recognizer: TapGestureRecognizer()..onTap = () {},
+                          recognizer: TapGestureRecognizer()
+                          ..onTap = () {
+                            Navigator.pushNamed(context, '/signup');
+                          },
                         ),
                       ],
                     ),
