@@ -1,4 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -36,11 +37,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
       });
       return;
     }
-    // menyimpan data ke shared preferences
-    prefs.setString('fulname', name);
-    prefs.setString('username', username);
-    prefs.setString('password', password);
+    if(name.isNotEmpty && username.isNotEmpty && password.isNotEmpty){
+      final encrypt.Key key = encrypt.Key.fromLength(32);
+      final iv = encrypt.IV.fromLength(16);
 
+      final encrypter = encrypt.Encrypter(encrypt.AES(key));
+      final encryptedName = encrypter.encrypt(name, iv: iv);
+      final encryptedUsername = encrypter.encrypt(username, iv: iv);
+      final encryptedPassword = encrypter.encrypt(password, iv: iv);
+    // menyimpan data ke shared preferences
+       prefs.setString('fulname', encryptedName.base64);
+       prefs.setString('username', encryptedUsername.base64);
+       prefs.setString('password', encryptedPassword.base64);
+       prefs.setString('key', key.base64);
+       prefs.setString('iv', iv.base64);
+    }
     //buat navigasi ke sign in screen
     Navigator.pushReplacementNamed(context, '/signin');
   }
