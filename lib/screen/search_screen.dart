@@ -3,6 +3,7 @@ import 'package:wisata_candi/data/candi_data.dart';
 import 'package:wisata_candi/models/candi.dart';
 import 'package:wisata_candi/screen/detail_screen.dart';
 
+
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
 
@@ -122,11 +123,14 @@ class _SearchScreenState extends State<SearchScreen> {
                                 padding: const EdgeInsets.all(8),
                                 width: 100,
                                 height: 100,
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(10),
-                                  child: Image.asset(
-                                    candi.imageAsset,
-                                    fit: BoxFit.cover,
+                                child: Hero(
+                                  tag: candi.imageAsset,
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(10),
+                                    child: Image.asset(
+                                      candi.imageAsset,
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
                               ),
