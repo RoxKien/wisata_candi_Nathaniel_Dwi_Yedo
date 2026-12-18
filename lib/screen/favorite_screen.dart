@@ -4,7 +4,7 @@ import 'package:wisata_candi/screen/detail_screen.dart';
 
 import '../data/candi_data.dart';
 import '../models/candi.dart';
-import '../screen/detail_screen.dart';
+
 
 class FavoriteScreen extends StatefulWidget {
   const FavoriteScreen({super.key});
