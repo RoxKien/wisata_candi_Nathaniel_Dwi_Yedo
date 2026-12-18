@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wisata_candi/widget/edit_fullname_dialog.dart';
 import 'package:wisata_candi/widget/profile_info_item.dart';
 
-
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 

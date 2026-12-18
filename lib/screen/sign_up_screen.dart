@@ -1,107 +1,114 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
-import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
-  SignUpScreen({super.key});
+  const SignUpScreen({super.key});
 
   @override
   State<SignUpScreen> createState() => _SignUpScreenState();
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  final TextEditingController _nameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
-  final TextEditingController _fullNameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  String _errorText = '' ;
-
-  bool _isSignedIn = false;
-
+  String _errorText = '';
   bool _obscurePassword = true;
 
-  // TODO: 1. Membuat metode _signUp
   void _signUp() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
-    String name = _fullNameController.text.trim();
-    String username = _usernameController.text.trim();
-    String password = _passwordController.text.trim();
+    final String name = _nameController.text.trim();
+    final String username = _usernameController.text.trim();
+    final String password = _passwordController.text.trim();
 
-    if(password.length < 8 || 
-    !password.contains(RegExp(r'[A-Z]')) ||
-    !password.contains(RegExp(r'[a-z]')) ||
-    !password.contains(RegExp(r'[0-9]')) ||
-    !password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))){
-      setState ((){
+    if (name.isEmpty || username.isEmpty || password.isEmpty) {
+      setState(() {
+        _errorText = 'Nama, nama pengguna, dan kata sandi tidak boleh kosong.';
+      });
+      return;
+    }
+
+    if (password.length < 8 ||
+        !password.contains(RegExp(r'[A-Z]')) ||
+        !password.contains(RegExp(r'[a-z]')) ||
+        !password.contains(RegExp(r'[0-9]')) ||
+        !password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
+      setState(() {
         _errorText = 'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\\\$%^&*(),.?":{}|<>]';
       });
       return;
     }
-    if(name.isNotEmpty && username.isNotEmpty && password.isNotEmpty){
-      final encrypt.Key key = encrypt.Key.fromLength(32);
-      final iv = encrypt.IV.fromLength(16);
 
-      final encrypter = encrypt.Encrypter(encrypt.AES(key));
-      final encryptedName = encrypter.encrypt(name, iv: iv);
-      final encryptedUsername = encrypter.encrypt(username, iv: iv);
-      final encryptedPassword = encrypter.encrypt(password, iv: iv);
-    // menyimpan data ke shared preferences
-       prefs.setString('fulname', encryptedName.base64);
-       prefs.setString('username', encryptedUsername.base64);
-       prefs.setString('password', encryptedPassword.base64);
-       prefs.setString('key', key.base64);
-       prefs.setString('iv', iv.base64);
-    }
-    //buat navigasi ke sign in screen
+    setState(() {
+      _errorText = '';
+    });
+
+    final encrypt.Key key = encrypt.Key.fromSecureRandom(32);
+    final encrypt.IV iv = encrypt.IV.fromSecureRandom(16);
+
+    final encrypter = encrypt.Encrypter(encrypt.AES(key));
+    final encryptedName = encrypter.encrypt(name, iv: iv);
+    final encryptedUsername = encrypter.encrypt(username, iv: iv);
+    final encryptedPassword = encrypter.encrypt(password, iv: iv);
+
+    await prefs.setString('fullname', encryptedName.base64);
+    await prefs.setString('username', encryptedUsername.base64);
+    await prefs.setString('password', encryptedPassword.base64);
+    await prefs.setString('key', key.base64);
+    await prefs.setString('iv', iv.base64);
+    await prefs.setBool('isSignedIn', false);
+
+    if (!mounted) return;
+
     Navigator.pushReplacementNamed(context, '/signin');
   }
 
-  // TODO: 2. Membuat metode dispose
-  void dispose(){
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _usernameController.dispose();
+    _passwordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Sign Up')),
+      appBar: AppBar(title: const Text('Sign Up')),
       body: Center(
         child: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16.0),
             child: Form(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  
                   TextFormField(
-                    controller: _fullNameController,
-                    decoration: InputDecoration(
-                      labelText: 'Nama',
+                    controller: _nameController,
+                    decoration: const InputDecoration(
+                      labelText: "Nama",
                       border: OutlineInputBorder(),
                     ),
                   ),
-
-                  SizedBox(height: 20,),
-
+                  const SizedBox(height: 20),
                   TextFormField(
                     controller: _usernameController,
-                    decoration: InputDecoration(
-                      labelText: 'Nama Pengguna',
+                    decoration: const InputDecoration(
+                      labelText: "Nama Pengguna",
                       border: OutlineInputBorder(),
                     ),
                   ),
-
-                  // Pemisah
-                  SizedBox(height: 20),
-
+                  const SizedBox(height: 20),
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
-                      labelText: 'Kata Sandi',
+                      labelText: "Kata Sandi",
                       errorText: _errorText.isNotEmpty ? _errorText : null,
-                      border: OutlineInputBorder(),
+                      border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         onPressed: () {
                           setState(() {
@@ -117,13 +124,38 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                     obscureText: _obscurePassword,
                   ),
-                  
-                  SizedBox(height: 20),
-
-                  ElevatedButton(onPressed: () {
-                    _signUp();
-                  }, child: Text('Sign Up')),
-
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: _signUp,
+                    child: const Text("Sign Up"),
+                  ),
+                  const SizedBox(height: 10),
+                  RichText(
+                    text: TextSpan(
+                      text: 'Sudah punya akun? ',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.deepPurple,
+                      ),
+                      children: [
+                        TextSpan(
+                          text: 'Masuk di sini.',
+                          style: const TextStyle(
+                            color: Colors.blue,
+                            decoration: TextDecoration.underline,
+                            fontSize: 16,
+                          ),
+                          recognizer: TapGestureRecognizer()
+                            ..onTap = () {
+                              Navigator.pushReplacementNamed(
+                                context,
+                                '/signin',
+                              );
+                            },
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
